@@ -1,0 +1,25 @@
+{
+  "name": "FIDDY — Local Performance & Nutrition",
+  "short_name": "FIDDY",
+  "description": "100% local, offline-first personal performance, Indian nutrition, and habit-tracking PWA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23111111'/%3E%3Cpath d='M58 46h76v22H82v24h42v22H82v32H58V46z' fill='%23FFFFFF'/%3E%3Ccircle cx='134' cy='134' r='12' fill='%2310B981'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23111111'/%3E%3Cpath d='M154 122h204v58H218v64h112v58H218v88h-64V122z' fill='%23FFFFFF'/%3E%3Ccircle cx='356' cy='356' r='32' fill='%2310B981'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
