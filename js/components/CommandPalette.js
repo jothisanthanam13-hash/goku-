@@ -46,9 +46,9 @@ window.CommandPalette = (function () {
       previewEl.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
           ${[
-            { cmd: '45m physics', tag: 'Study' },
-            { cmd: '2h coding', tag: 'Study' },
+            { cmd: '500 kcal 30p 50c 15f', tag: 'Manual' },
             { cmd: '3 idlis with sambar', tag: 'Meal' },
+            { cmd: '45m physics', tag: 'Study' },
             { cmd: '5k run 25m', tag: 'Workout' }
           ].map((ex) => `
             <button type="button" onclick="CommandPalette.fill('${ex.cmd}')"
@@ -80,7 +80,7 @@ window.CommandPalette = (function () {
     } else {
       previewEl.innerHTML = `
         <div class="p-3 rounded-lg bg-[#F9F9F8] border border-[#E5E5E5] text-[11px] text-[#666666]">
-          Try a subject (<span class="font-mono text-[#111111]">45m physics</span>, <span class="font-mono text-[#111111]">2h coding</span>), meal (<span class="font-mono text-[#111111]">2 dosa with sambar</span>), workout (<span class="font-mono text-[#111111]">5k run 25m</span>), weight (<span class="font-mono text-[#111111]">68.5 kg</span>), or water (<span class="font-mono text-[#111111]">500ml water</span>).
+          Try manual macros (<span class="font-mono text-[#111111]">450 kcal</span> or <span class="font-mono text-[#111111]">500 kcal 30p 50c 15f</span>), any custom or Indian food (<span class="font-mono text-[#111111]">2 dosa with sambar</span>), study (<span class="font-mono text-[#111111]">45m physics</span>), workout (<span class="font-mono text-[#111111]">5k run 25m</span>), or water (<span class="font-mono text-[#111111]">500ml water</span>).
         </div>
       `;
       if (submitBtn) submitBtn.disabled = true;

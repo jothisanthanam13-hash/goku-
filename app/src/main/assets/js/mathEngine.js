@@ -139,6 +139,7 @@ window.FiddyMath = (function () {
     const carbsIn = Math.round(meals.reduce((s, m) => s + (Number(m.carbs_g) || 0), 0) * 10) / 10;
     const fatIn = Math.round(meals.reduce((s, m) => s + (Number(m.fat_g) || 0), 0) * 10) / 10;
     const fiberIn = Math.round(meals.reduce((s, m) => s + (Number(m.fiber_g) || 0), 0) * 10) / 10;
+    const microsIn = window.sumMicros ? window.sumMicros(meals) : {};
 
     const workoutMin = workouts.reduce((s, w) => s + (Number(w.durationMin) || 0), 0);
     const activeBurn = workouts.reduce((s, w) => s + (Number(w.caloriesBurned) || 0), 0);
@@ -193,6 +194,7 @@ window.FiddyMath = (function () {
       carbsIn,
       fatIn,
       fiberIn,
+      microsIn,
       workoutMin,
       activeBurn,
       runKm,

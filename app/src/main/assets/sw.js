@@ -2,7 +2,7 @@
  * FIDDY Offline-First Service Worker
  * Pre-caches all core static assets, Study Hub, Streak Widget, Reminders, and js/indianFoods.js.
  */
-const CACHE_NAME = 'fiddy-local-v6';
+const CACHE_NAME = 'fiddy-local-v10';
 const STATIC_ASSETS = [
   './',
   './index.html',

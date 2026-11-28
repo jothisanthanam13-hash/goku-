@@ -25,7 +25,8 @@ window.RecipeLab = (function () {
     const sel = document.getElementById('rl-food-select');
     const gramsIn = document.getElementById('rl-food-grams');
     if (!sel || !gramsIn) return;
-    const food = (window.FIDDY_INDIAN_FOODS || []).find((f) => f.id === sel.value);
+    const all = window.getAllFoods ? window.getAllFoods() : (window.FIDDY_INDIAN_FOODS || []);
+    const food = all.find((f) => f.id === sel.value);
     const grams = Math.max(1, Number(gramsIn.value) || 100);
     if (!food) return;
 
@@ -131,7 +132,7 @@ window.RecipeLab = (function () {
   function renderHtml() {
     const st = window.FiddyStore.getState();
     const batch = computeBatch();
-    const foods = window.FIDDY_INDIAN_FOODS || [];
+    const foods = window.getAllFoods ? window.getAllFoods() : (window.FIDDY_INDIAN_FOODS || []);
 
     return `
       <div class="space-y-4">

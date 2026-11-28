@@ -546,6 +546,143 @@ window.FiddyApp = (function () {
     renderExamModalBody();
   }
 
+  // ==================== MANUAL DAILY TARGET OVERRIDE MODAL ====================
+  function openTargetModal() {
+    haptic('tap');
+    const modal = document.getElementById('target-override-modal');
+    if (modal) modal.classList.add('open');
+    renderTargetModalBody();
+  }
+
+  function closeTargetModal() {
+    const modal = document.getElementById('target-override-modal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function updateTargetMacroSanity() {
+    const p = Number(document.getElementById('target-pro-in')?.value) || 0;
+    const c = Number(document.getElementById('target-carbs-in')?.value) || 0;
+    const f = Number(document.getElementById('target-fat-in')?.value) || 0;
+    const est = Math.round(p * 4 + c * 4 + f * 9);
+    const el = document.getElementById('target-macro-kcal-est');
+    if (el) el.textContent = `${est} kcal`;
+  }
+
+  function autoSplitTargetMacros() {
+    const cal = Math.max(800, Number(document.getElementById('target-cal-in')?.value) || 2000);
+    const pro = Math.round((cal * 0.28) / 4);
+    const fat = Math.round((cal * 0.25) / 9);
+    const carbs = Math.max(20, Math.round((cal - pro * 4 - fat * 9) / 4));
+    const fib = Math.max(20, Math.round((cal / 1000) * 14));
+    const pEl = document.getElementById('target-pro-in');
+    const cEl = document.getElementById('target-carbs-in');
+    const fEl = document.getElementById('target-fat-in');
+    const fibEl = document.getElementById('target-fib-in');
+    if (pEl) pEl.value = String(pro);
+    if (cEl) cEl.value = String(carbs);
+    if (fEl) fEl.value = String(fat);
+    if (fibEl) fibEl.value = String(fib);
+    updateTargetMacroSanity();
+    haptic('tick');
+  }
+
+  function renderTargetModalBody() {
+    const body = document.getElementById('target-override-body');
+    if (!body) return;
+    const st = window.FiddyStore.getState();
+    const t = st.targets || {};
+    const macroKcal = Math.round((Number(t.protein_g) || 0) * 4 + (Number(t.carbs_g) || 0) * 4 + (Number(t.fat_g) || 0) * 9);
+
+    body.innerHTML = `
+      <form onsubmit="FiddyApp.submitManualTargets(event)" class="space-y-3.5">
+        <div class="p-3 rounded-lg bg-[#F9F9F8] border border-[#E5E5E5] flex items-center justify-between text-xs font-mono tabular-nums">
+          <span class="text-[#666666]">Estimated TDEE: <strong class="text-[#111111]">${t.tdee || 2200} kcal</strong></span>
+          <span class="text-[10px] ${t.manualOverride ? 'text-[#10B981]' : 'text-[#666666]'}">${t.manualOverride ? 'Manual Override' : 'Auto Formula'}</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="target-cal-in" class="text-[11px] font-semibold text-[#111111]">Daily Calories (kcal)</label>
+            <button type="button" onclick="FiddyApp.autoSplitTargetMacros()" class="text-[10px] text-[#666666] hover:text-[#111111] underline">Auto-split macros</button>
+          </div>
+          <input type="number" id="target-cal-in" required min="800" max="8000" step="10" value="${t.calories || 2000}"
+            class="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label for="target-pro-in" class="text-[10px] text-[#666666] block mb-1">Protein (g)</label>
+            <input type="number" id="target-pro-in" required min="0" max="500" step="1" value="${t.protein_g || 130}"
+              oninput="FiddyApp.updateTargetMacroSanity()"
+              class="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none">
+          </div>
+          <div>
+            <label for="target-carbs-in" class="text-[10px] text-[#666666] block mb-1">Carbs (g)</label>
+            <input type="number" id="target-carbs-in" required min="0" max="900" step="1" value="${t.carbs_g || 220}"
+              oninput="FiddyApp.updateTargetMacroSanity()"
+              class="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none">
+          </div>
+          <div>
+            <label for="target-fat-in" class="text-[10px] text-[#666666] block mb-1">Fats (g)</label>
+            <input type="number" id="target-fat-in" required min="0" max="300" step="1" value="${t.fat_g || 60}"
+              oninput="FiddyApp.updateTargetMacroSanity()"
+              class="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none">
+          </div>
+          <div>
+            <label for="target-fib-in" class="text-[10px] text-[#666666] block mb-1">Fiber (g)</label>
+            <input type="number" id="target-fib-in" required min="0" max="120" step="1" value="${t.fiber_g || 30}"
+              class="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none">
+          </div>
+        </div>
+
+        <div class="text-[11px] font-mono tabular-nums text-[#666666] flex items-center justify-between">
+          <span>Macro energy (4P + 4C + 9F):</span>
+          <strong id="target-macro-kcal-est" class="text-[#111111]">${macroKcal} kcal</strong>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5E5E5]">
+          <button type="button" onclick="FiddyApp.resetTargetsToTdee()"
+            class="px-3 py-2 text-xs font-medium text-[#666666] hover:text-[#111111] bg-[#F9F9F8] border border-[#E5E5E5] rounded-lg transition">
+            Reset to TDEE
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="FiddyApp.closeTargetModal()"
+              class="px-3 py-2 text-xs font-medium text-[#666666] hover:text-[#111111]">Cancel</button>
+            <button type="submit"
+              class="px-4 py-2 bg-[#111111] hover:bg-[#333333] text-white text-xs font-medium rounded-lg transition">
+              Save Targets
+            </button>
+          </div>
+        </div>
+      </form>
+    `;
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function submitManualTargets(e) {
+    if (e) e.preventDefault();
+    const calories = Number(document.getElementById('target-cal-in')?.value);
+    const protein_g = Number(document.getElementById('target-pro-in')?.value);
+    const carbs_g = Number(document.getElementById('target-carbs-in')?.value);
+    const fat_g = Number(document.getElementById('target-fat-in')?.value);
+    const fiber_g = Number(document.getElementById('target-fib-in')?.value);
+    if (!calories || calories < 800) {
+      toast('Enter a valid calorie target (min 800 kcal)');
+      return;
+    }
+    window.FiddyStore.updateManualTargets({ calories, protein_g, carbs_g, fat_g, fiber_g });
+    closeTargetModal();
+    haptic('confirm');
+    toast(`Daily targets updated (${Math.round(calories)} kcal · ${Math.round(protein_g)}g P)`, { undoable: true });
+  }
+
+  function resetTargetsToTdee() {
+    const t = window.FiddyStore.resetTargetsToTdee();
+    closeTargetModal();
+    haptic('confirm');
+    toast(`Targets reset to TDEE formula (${t.calories} kcal)`, { undoable: true });
+  }
+
   // ==================== QUICK HELPERS ====================
   function selectDate(dStr) {
     haptic('tick');
@@ -684,6 +821,7 @@ window.FiddyApp = (function () {
     if (window.CommandPalette && window.CommandPalette.isOpen()) window.CommandPalette.close();
     if (window.ShareCardModal) window.ShareCardModal.close();
     if (window.AnalyticsDashboard) window.AnalyticsDashboard.closeReport();
+    closeTargetModal();
     closeExamModal();
     closeSettings();
     if (window.OnboardingWizard) window.OnboardingWizard.close();
@@ -778,6 +916,12 @@ window.FiddyApp = (function () {
     submitExam,
     pinExam,
     deleteExam,
+    openTargetModal,
+    closeTargetModal,
+    updateTargetMacroSanity,
+    autoSplitTargetMacros,
+    submitManualTargets,
+    resetTargetsToTdee,
     applyTheme,
     toggleDarkMode,
     toggleTheme,

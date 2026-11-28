@@ -477,6 +477,23 @@
     </div>
   </div>
 
+  <!-- ================= MANUAL DAILY TARGET OVERRIDE MODAL ================= -->
+  <div id="target-override-modal" class="modal-backdrop fixed inset-0 z-50 bg-[#111111]/45 flex items-center justify-center p-4 overflow-y-auto"
+    onclick="if(event.target===this) FiddyApp.closeTargetModal()">
+    <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <div>
+          <h3 class="text-sm font-semibold text-[#111111]">Edit Daily Targets</h3>
+          <p class="text-[11px] text-[#666666]">Manually override daily Calorie &amp; Macro targets</p>
+        </div>
+        <button type="button" onclick="FiddyApp.closeTargetModal()" class="p-1 text-[#666666] hover:text-[#111111]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="target-override-body" class="space-y-4"></div>
+    </div>
+  </div>
+
   <!-- ================= ONBOARDING CALIBRATION WIZARD MODAL ================= -->
   <div id="onboarding-modal" class="modal-backdrop fixed inset-0 z-50 bg-[#111111]/45 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl w-full max-w-lg p-5 sm:p-6 my-auto">
@@ -513,7 +530,7 @@
         <div class="flex items-center gap-2">
           <input type="text" id="cmd-palette-input" autocomplete="off"
             oninput="CommandPalette.onInput(this.value)"
-            placeholder="e.g., 45m physics, 2h coding, 3 idlis with sambar, 5k run 25m..."
+            placeholder="e.g., 500 kcal 30p 50c 15f, 2 custom food, 45m physics, 5k run 25m..."
             class="flex-1 px-3 py-2.5 text-xs bg-[#F9F9F8] border border-[#E5E5E5] focus:border-[#111111] rounded-lg outline-none" />
           <button type="button" id="cmd-voice-btn" onclick="CommandPalette.startVoice()" title="Hands-Free Voice Logging"
             class="p-2.5 rounded-lg bg-[#F9F9F8] border border-[#E5E5E5] hover:border-[#111111] text-[#111111] transition shrink-0">
@@ -617,7 +634,10 @@
 
         <!-- Data Portability (JSON) -->
         <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
-          <span class="text-xs font-medium text-[#111111] block">Data Portability (100% Local JSON)</span>
+          <div>
+            <span class="text-xs font-medium text-[#111111] block">Data Portability (100% Local JSON)</span>
+            <p class="text-[11px] text-[#666666] mt-0.5">Includes all daily logs, study data, targets &amp; saved custom foods (<span class="font-mono">fiddy_custom_foods</span>).</p>
+          </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="FiddyApp.exportJson()"
               class="py-2 bg-[#F9F9F8] hover:bg-[#EFEFED] border border-[#E5E5E5] text-[#111111] text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 transition">

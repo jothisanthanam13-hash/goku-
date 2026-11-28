@@ -268,6 +268,76 @@ window.FiddyStore = (function () {
     save();
   }
 
+  function updateManualTargets(targetsPatch) {
+    pushUndoSnapshot();
+    const calories = Math.max(800, Math.min(8000, Math.round(Number(targetsPatch.calories) || state.targets.calories || 2000)));
+    const protein_g = Math.max(0, Math.min(500, Math.round(Number(targetsPatch.protein_g ?? state.targets.protein_g ?? 130))));
+    const carbs_g = Math.max(0, Math.min(900, Math.round(Number(targetsPatch.carbs_g ?? state.targets.carbs_g ?? 220))));
+    const fat_g = Math.max(0, Math.min(300, Math.round(Number(targetsPatch.fat_g ?? state.targets.fat_g ?? 60))));
+    const fiber_g = Math.max(0, Math.min(120, Math.round(Number(targetsPatch.fiber_g ?? state.targets.fiber_g ?? 30))));
+
+    state.targets = {
+      ...state.targets,
+      calories,
+      protein_g,
+      carbs_g,
+      fat_g,
+      fiber_g,
+      manualOverride: true
+    };
+    save();
+    return state.targets;
+  }
+
+  function resetTargetsToTdee() {
+    pushUndoSnapshot();
+    const calc = window.FiddyMath.calculateMetabolics(state.profile);
+    state.targets = {
+      ...state.targets,
+      bmr: calc.bmr,
+      tdee: calc.tdee,
+      calories: calc.calories,
+      protein_g: calc.protein_g,
+      carbs_g: calc.carbs_g,
+      fat_g: calc.fat_g,
+      fiber_g: calc.fiber_g,
+      manualOverride: false
+    };
+    save();
+    return state.targets;
+  }
+
+  // ==================== PERSISTENT CUSTOM FOODS (fiddy_custom_foods) ====================
+  function notifySubscribers() {
+    listeners.forEach((fn) => {
+      try { fn(state); } catch (err) { console.error(err); }
+    });
+  }
+
+  function getCustomFoods() {
+    return window.FiddyCustomFoods ? window.FiddyCustomFoods.getAll() : [];
+  }
+
+  function saveCustomFood(entry) {
+    if (!window.FiddyCustomFoods) return null;
+    const saved = window.FiddyCustomFoods.save(entry);
+    notifySubscribers();
+    return saved;
+  }
+
+  function updateCustomFood(id, entry) {
+    if (!window.FiddyCustomFoods) return null;
+    const updated = window.FiddyCustomFoods.update(id, entry);
+    notifySubscribers();
+    return updated;
+  }
+
+  function deleteCustomFood(id) {
+    if (!window.FiddyCustomFoods) return;
+    window.FiddyCustomFoods.remove(id);
+    notifySubscribers();
+  }
+
   // ==================== MEALS & HYDRATION ====================
   function addMealItems(items, dateStr) {
     pushUndoSnapshot();
@@ -276,6 +346,7 @@ window.FiddyStore = (function () {
     items.forEach((item, idx) => {
       log.meals.push({
         id: 'meal_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 999),
+        foodId: item.foodId || null,
         name: item.name || 'Meal',
         servingLabel: item.servingLabel || (item.weightGrams ? `${item.weightGrams}g` : '1 serving'),
         weightGrams: Math.round(Number(item.weightGrams) || 100),
@@ -284,6 +355,7 @@ window.FiddyStore = (function () {
         carbs_g: Math.round((Number(item.carbs_g) || 0) * 10) / 10,
         fat_g: Math.round((Number(item.fat_g) || 0) * 10) / 10,
         fiber_g: Math.round((Number(item.fiber_g) || 0) * 10) / 10,
+        micros: item.micros || (window.emptyMicros ? window.emptyMicros() : null),
         timestamp: now
       });
     });
@@ -806,7 +878,12 @@ window.FiddyStore = (function () {
   }
 
   function exportBackup() {
-    return JSON.stringify(state, null, 2);
+    const customFoods = window.FiddyCustomFoods ? window.FiddyCustomFoods.getAll() : [];
+    const payload = {
+      ...state,
+      fiddy_custom_foods: customFoods
+    };
+    return JSON.stringify(payload, null, 2);
   }
 
   function importBackup(jsonStr) {
@@ -814,8 +891,12 @@ window.FiddyStore = (function () {
     if (!parsed || typeof parsed !== 'object' || !parsed.dailyLogs) {
       throw new Error('Invalid FIDDY backup structure');
     }
+    const { fiddy_custom_foods, ...restState } = parsed;
+    if (Array.isArray(fiddy_custom_foods) && window.FiddyCustomFoods) {
+      window.FiddyCustomFoods.replaceAll(fiddy_custom_foods);
+    }
     const defaults = createDefaultState();
-    state = { ...defaults, ...parsed, version: 6 };
+    state = { ...defaults, ...restState, version: 6 };
     if (!Array.isArray(state.subjects) || !state.subjects.length) state.subjects = createDefaultSubjects();
     if (!Array.isArray(state.exams)) state.exams = defaults.exams;
     if (!state.reminders) state.reminders = createDefaultReminders();
@@ -825,6 +906,7 @@ window.FiddyStore = (function () {
   function resetAll() {
     localStorage.removeItem(STORAGE_KEY);
     LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
+    if (window.FiddyCustomFoods) window.FiddyCustomFoods.clear();
     undoStack = [];
     state = createDefaultState();
     save();
@@ -843,6 +925,12 @@ window.FiddyStore = (function () {
     ensureDayLog,
     setSelectedDate,
     updateProfileAndTargets,
+    updateManualTargets,
+    resetTargetsToTdee,
+    getCustomFoods,
+    saveCustomFood,
+    updateCustomFood,
+    deleteCustomFood,
     addMealItems,
     deleteMeal,
     addWater,
